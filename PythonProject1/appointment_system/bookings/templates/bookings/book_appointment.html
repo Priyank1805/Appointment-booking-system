@@ -1,0 +1,53 @@
+{% extends 'bookings/base.html' %}
+{% block content %}
+
+<div class="container d-flex justify-content-center mt-5">
+    <div class="col-md-6">
+        <div class="card shadow p-4">
+
+            <h3 class="text-center mb-4">📅 Book an Appointment</h3>
+  {% if error %}
+                <div class="alert alert-danger">{{ error }}</div>
+            {% endif %}
+            {% if success %}
+                <div class="alert alert-success">{{ success }}</div>
+            {% endif %}
+
+            <form method="POST" action="">
+                {% csrf_token %}
+                 <div class="mb-3">
+                    <label class="form-label">Select Service</label>
+                    <!-- 'select' creates a dropdown menu -->
+                    <select name="service" class="form-control" required>
+                        <option value="">-- Choose a Service --</option>
+                        {% for service in services %}
+                            <option value="{{ service.id }}">
+                                {{ service.name }} ({{ service.duration_minutes }} mins)
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Select Date</label>
+                    <!-- type="date" shows a calendar picker in browser -->
+                    <input type="date" name="date" class="form-control" required>
+                </div>
+                 <div class="mb-3">
+                    <label class="form-label">Select Time</label>
+                    <!-- type="time" shows a time picker in browser -->
+                    <input type="time" name="time" class="form-control" required>
+                </div>
+
+                <div class="d-grid">
+                    <button type="submit" class="btn btn-primary">
+                        Confirm Booking
+                    </button>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+</div>
+
+{% endblock %}

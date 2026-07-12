@@ -1,0 +1,58 @@
+{% extends 'bookings/base.html' %}
+
+{% block content %}
+
+<div class="container mt-5">
+
+    <h3 class="mb-4">🛠️ Admin Dashboard — All Appointments</h3>
+
+    {% if appointments %}
+    <table class="table table-bordered table-hover">
+        <thead class="table-dark">
+            <tr>
+                <th>Customer</th>
+                <th>Service</th>
+                <th>Date</th>
+                <th>Time</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for appointment in appointments %}
+            <tr>
+                <td>{{ appointment.user.username }}</td>
+                <td>{{ appointment.service.name }}</td>
+                <td>{{ appointment.date }}</td>
+                <td>{{ appointment.time }}</td>
+                <td>
+                    {% if appointment.status == 'confirmed' %}
+                        <span class="badge bg-success">Confirmed</span>
+                    {% elif appointment.status == 'pending' %}
+                        <span class="badge bg-warning text-dark">Pending</span>
+                    {% else %}
+                        <span class="badge bg-danger">Cancelled</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if appointment.status == 'pending' %}
+                        <a href="/confirm/{{ appointment.id }}"
+                           class="btn btn-sm btn-success me-1">Confirm</a>
+                        <a href="/admin-cancel/{{ appointment.id }}"
+                           class="btn btn-sm btn-danger">Cancel</a>
+                    {% else %}
+                        <span class="text-muted">-</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    {% else %}
+        <div class="alert alert-info">No appointments found.</div>
+    {% endif %}
+
+</div>
+
+{% endblock %}

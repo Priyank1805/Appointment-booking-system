@@ -1,0 +1,114 @@
+from django.shortcuts import render,redirect
+
+from django.contrib.auth import authenticate, login, logout
+from django.contrib.auth.models import User
+
+def home(request):
+    return render(request, 'bookings/home.html')
+
+def register_view(request):
+    if request.method == 'POST':
+        username = request.POST['username']
+        email = request.POST['email']
+        password1 = request.POST['password1']
+        password2 = request.POST['password2']
+
+        if password1 != password2:
+            return render(request, 'bookings/register.html', {'error':'Passwords do not match!'})
+        if User.objects.filter(username=username).exists():
+            return render(request, 'bookings/register.html', {'error': 'Username already taken!'})
+        user = User.objects.create_user(username=username, email=email, password=password1)
+
+        login(request, user)
+
+        return redirect('home')
+    return render(request, 'bookings/register.html')
+
+
+def login_view(request):
+
+    if request.method == 'POST':
+        username = request.POST['username']
+        password = request.POST['password']
+        user = authenticate(request, username=username, password=password)
+
+        if user is not None:
+            login(request,user)
+            return redirect('home')
+        else:
+            return render(request, 'bookings/login.html', {'error': 'Wrong username or password!'})
+    return render(request, 'bookings/login.html')
+
+def logout_view(request):
+    logout(request)
+    return redirect('home')
+
+from django.contrib.auth.decorators import login_required
+from .models import Service, Appointment
+@login_required
+def book_appointment(request):
+    services = Service.objects.all()
+
+    if request.method == 'POST':
+        service_id = request.POST['service']
+        date = request.POST['date']
+        time = request.POST['time']
+        service = Service.objects.get(id=service_id)
+        Appointment.objects.create(
+            user=request.user,
+            service=service,
+            date=date,
+            time=time,
+            status='pending'
+        )
+        return render(request, 'bookings/book_appointment.html', {
+            'services': services,
+            'success': 'Appointment booked successfully! ✅'
+        })
+    return render(request, 'bookings/book_appointment.html', {
+        'services': services
+    })
+@login_required
+def my_appointments(request):
+    appointments = Appointment.objects.filter(
+        user=request.user
+    ).order_by('-date')
+
+    return render(request, 'bookings/my_appointments.html', {
+        'appointments': appointments
+    })
+@login_required
+def cancel_appointment(request, appointment_id):
+    appointment = Appointment.objects.get(id=appointment_id, user=request.user)
+    appointment.status = 'cancelled'
+    appointment.save()
+
+    return redirect('my_appointments')
+from django.contrib.auth.decorators import user_passes_test
+def is_admin(user):
+    return user.is_staff
+@user_passes_test(is_admin)
+def admin_dashboard(request):
+    appointments = Appointment.objects.all().order_by('-date')
+
+    return render(request, 'bookings/admin_dashboard.html', {
+        'appointments': appointments
+    })
+
+
+@user_passes_test(is_admin)
+def confirm_appointment(request, appointment_id):
+    appointment = Appointment.objects.get(id=appointment_id)
+    appointment.status = 'confirmed'
+    appointment.save()
+
+    return redirect('admin_dashboard')
+
+
+@user_passes_test(is_admin)
+def admin_cancel_appointment(request, appointment_id):
+    appointment = Appointment.objects.get(id=appointment_id)
+    appointment.status = 'cancelled'
+    appointment.save()
+
+    return redirect('admin_dashboard')

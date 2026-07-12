@@ -1,0 +1,58 @@
+{% extends 'bookings/base.html' %}
+
+{% block content %}
+
+<div class="container mt-5">
+
+    <h3 class="mb-4">📋 My Appointments</h3>
+    {% if appointments %}
+        <table class="table table-bordered table-hover">
+            <thead class="table-primary">
+                <tr>
+                    <th>Service</th>
+                    <th>Date</th>
+                    <th>Time</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+             {% for appointment in appointments %}
+                <tr>
+                    <td>{{ appointment.service.name }}</td>
+                    <td>{{ appointment.date }}</td>
+                    <td>{{ appointment.time }}</td>
+                    <td>
+                        {% if appointment.status == 'confirmed' %}
+                            <span class="badge bg-success">Confirmed</span>
+                        {% elif appointment.status == 'pending' %}
+                            <span class="badge bg-warning text-dark">Pending</span>
+                        {% else %}
+                            <span class="badge bg-danger">Cancelled</span>
+                        {% endif %}
+                    </td>
+             <td>
+                        {% if appointment.status != 'cancelled' %}
+                            <a href="/cancel/{{ appointment.id }}"
+                               class="btn btn-sm btn-danger">
+                                Cancel
+                            </a>
+                        {% else %}
+                            <span class="text-muted">-</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+
+        <div class="alert alert-info">
+            You have no appointments yet.
+            <a href="/book">Book one now!</a>
+        </div>
+    {% endif %}
+
+</div>
+
+{% endblock %}
