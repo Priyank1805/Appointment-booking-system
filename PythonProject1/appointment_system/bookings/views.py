@@ -1,5 +1,5 @@
 from django.shortcuts import render,redirect
-
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.models import User
 
@@ -26,17 +26,35 @@ def register_view(request):
 
 
 def login_view(request):
-
     if request.method == 'POST':
         username = request.POST['username']
         password = request.POST['password']
-        user = authenticate(request, username=username, password=password)
+
+        user = authenticate(
+            request,
+            username=username,
+            password=password
+        )
 
         if user is not None:
-            login(request,user)
+            login(request, user)
+
+            next_url = request.GET.get('next')
+
+            if next_url and url_has_allowed_host_and_scheme(
+                url=next_url,
+                allowed_hosts={request.get_host()},
+                require_https=request.is_secure()
+            ):
+                return redirect(next_url)
+
             return redirect('home')
+
         else:
-            return render(request, 'bookings/login.html', {'error': 'Wrong username or password!'})
+            return render(request, 'bookings/login.html', {
+                'error': 'Wrong username or password!'
+            })
+
     return render(request, 'bookings/login.html')
 
 def logout_view(request):
