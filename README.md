@@ -3,49 +3,170 @@
 
 ## Overview
 
-AppointEase is a web-based appointment booking application
-built using Python and Django. The project was developed
-to gain practical experience in backend development,
-database management, and web application development.
+AppointEase is a web-based appointment booking and
+management system built using Python and Django.
+
+The application allows registered users to book,
+view and cancel appointments, while staff members
+can manage appointment requests through a dedicated
+dashboard.
+
+This project was developed to gain practical
+experience in Python backend development, Django,
+database relationships and web application development.
 
 ## Features
 
-- User registration and login
-- User authentication using Django
-- Appointment booking
-- Database management using Django ORM and SQLite
-- Web interface using Bootstrap
+### Customer Features
+
+- User registration, login and logout
+- Duplicate username and password confirmation checks
+- Book appointments by selecting a service, date and time
+- View personal appointment history
+- Cancel appointments
+- Track pending, confirmed and cancelled appointments
+
+### Staff Features
+
+- Dedicated staff dashboard
+- View all customer appointments
+- Confirm pending appointments
+- Cancel pending appointments
+- Manage services through the Django admin panel
+
+### Technical Features
+
+- Django's built-in authentication system
+- Authentication-protected customer views
+- Staff-based access control
+- Relational database models using Django ORM
+- Reusable Django HTML templates
+- Bootstrap-based user interface
 
 ## Tech Stack
 
-- Backend: Python, Django
-- Frontend: HTML, CSS, Bootstrap
-- Database: SQLite
-- Development Environment: PyCharm
+| Technology | Purpose |
+|------------|---------|
+| Python | Programming language |
+| Django 6.0.5 | Backend framework |
+| SQLite | Database |
+| Django ORM | Database operations |
+| HTML | Web page structure |
+| Bootstrap 5.3 | User interface styling |
+| PyCharm | Development environment |
+
+## Database Models
+
+The application uses three primary models:
+
+- User: Stores user account information using
+  Django's built-in User model.
+- Service: Stores service names, descriptions
+  and durations.
+- Appointment: Stores appointment dates, times,
+  statuses and relationships with users and services.
+
+Both User and Service have a one-to-many
+relationship with Appointment.
 
 ## Installation and Setup
 
-1. Clone the repository.
-2. Create and activate a Python virtual environment.
-3. Install the required dependencies.
-4. Apply database migrations.
-5. Start the Django development server.
+### Prerequisites
+
+- Python 3.12 or newer
+- Git
+- pip
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/Priyank1805/Appointment-booking-system.git
+cd Appointment-booking-system/PythonProject1/appointment_system
+```
+
+### 2. Create a virtual environment
+
+```bash
+python3 -m venv .venv
+```
+
+Activate it on Linux or macOS:
+
+```bash
+source .venv/bin/activate
+```
+
+On Windows PowerShell:
+
+```powershell
+.venv\Scripts\Activate.ps1
+```
+
+### 3. Install Django
+
+```bash
+python -m pip install Django==6.0.5
+```
+
+### 4. Apply database migrations
+
+```bash
+python manage.py migrate
+```
+
+### 5. Create an administrator account
+
+```bash
+python manage.py createsuperuser
+```
+
+### 6. Start the development server
+
+```bash
+python manage.py runserver
+```
+
+Open the application at:
+
+http://127.0.0.1:8000/
+
+Open the Django admin panel at:
+
+http://127.0.0.1:8000/admin/
+
+### 7. Add services
+
+Log in to the Django admin panel using the
+superuser account and create services before
+booking appointments.
 
 ## Learning Outcomes
 
-Through this project, I gained practical exposure to:
-
-- Django's Model-View-Template (MVT) architecture
-- User authentication
-- Django models and views
-- Database integration
+- Django Model-View-Template architecture
+- Django models and foreign key relationships
+- User authentication and authorization
+- Database queries using Django ORM
+- HTTP requests and form handling
 - URL routing and template rendering
+- Appointment status management
+
+## Current Limitations
+
+This is a local development and learning project.
+It is not intended for production use.
+
+Appointment conflict detection, comprehensive
+server-side validation and automated tests
+are not yet implemented.
 
 ## Future Improvements
 
-- Improve the user interface
-- Add REST API support
-- Implement appointment notifications
+- Prevent overlapping appointments
+- Improve form validation
+- Improve security configuration
+- Add automated tests
+- Add email notifications
+- Develop REST APIs
 - Deploy the application online
 
 ## Author
@@ -53,3 +174,4 @@ Through this project, I gained practical exposure to:
 Priyank Gautam
 
 GitHub: https://github.com/Priyank1805
+
