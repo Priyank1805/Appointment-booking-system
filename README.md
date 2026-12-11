@@ -48,7 +48,7 @@ database relationships and web application development.
 | Technology | Purpose |
 |------------|---------|
 | Python | Programming language |
-| Django 6.0.5 | Backend framework |
+| Django 6.0.7 | Backend framework |
 | SQLite | Database |
 | Django ORM | Database operations |
 | HTML | Web page structure |
@@ -69,6 +69,7 @@ The application uses three primary models:
 Both User and Service have a one-to-many
 relationship with Appointment.
 
+
 ## Installation and Setup
 
 ### Prerequisites
@@ -81,64 +82,64 @@ relationship with Appointment.
 
 ```bash
 git clone https://github.com/Priyank1805/Appointment-booking-system.git
-cd Appointment-booking-system/PythonProject1/appointment_system
+cd Appointment-booking-system
 ```
 
 ### 2. Create a virtual environment
 
 ```bash
 python3 -m venv .venv
-```
-
-Activate it on Linux or macOS:
-
-```bash
 source .venv/bin/activate
 ```
 
-On Windows PowerShell:
-
-```powershell
-.venv\Scripts\Activate.ps1
-```
-
-### 3. Install Django
+### 3. Install dependencies
 
 ```bash
-python -m pip install Django==6.0.5
+python -m pip install -r requirements.txt
 ```
 
-### 4. Apply database migrations
+### 4. Configure the Django secret key
+
+```bash
+export DJANGO_SECRET_KEY="$(python3 -c 'import secrets; print(secrets.token_urlsafe(64))')"
+```
+
+The secret key is stored in an environment variable
+for the current terminal session.
+
+### 5. Navigate to the Django project
+
+```bash
+cd PythonProject1/appointment_system
+```
+
+### 6. Apply database migrations
 
 ```bash
 python manage.py migrate
 ```
 
-### 5. Create an administrator account
+### 7. Create an administrator account
 
 ```bash
 python manage.py createsuperuser
 ```
 
-### 6. Start the development server
+### 8. Start the development server
 
 ```bash
 python manage.py runserver
 ```
 
-Open the application at:
+Application: http://127.0.0.1:8000/
 
-http://127.0.0.1:8000/
+Admin panel: http://127.0.0.1:8000/admin/
 
-Open the Django admin panel at:
+### 9. Add services
 
-http://127.0.0.1:8000/admin/
+Log in to the Django admin panel and create services
+before booking appointments.
 
-### 7. Add services
-
-Log in to the Django admin panel using the
-superuser account and create services before
-booking appointments.
 
 ## Learning Outcomes
 
