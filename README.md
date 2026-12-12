@@ -1,74 +1,151 @@
+# AppointEase — Appointment Booking System
 
-# AppointEase - Appointment Booking System
+![Python](https://img.shields.io/badge/Python-3.12-blue)
+![Django](https://img.shields.io/badge/Django-6.0.7-green)
+![Database](https://img.shields.io/badge/Database-SQLite-blue)
+![Tests](https://img.shields.io/badge/Tests-100%20Passed-brightgreen)
+![Bootstrap](https://img.shields.io/badge/Bootstrap-5.3-purple)
 
 ## Overview
 
-AppointEase is a web-based appointment booking and
-management system built using Python and Django.
+AppointEase is a full-stack web application for appointment
+booking and management, built using Python and Django.
 
-The application allows registered users to book,
-view and cancel appointments, while staff members
-can manage appointment requests through a dedicated
-dashboard.
+Customers can register, book appointments, track their
+appointment status and cancel bookings. Staff members can
+manage appointments through a dedicated dashboard.
 
-This project was developed to gain practical
-experience in Python backend development, Django,
-database relationships and web application development.
+The project focuses on backend development, authentication,
+authorization, database integrity and automated testing.
 
-## Features
+## Key Features
 
 ### Customer Features
 
-- User registration, login and logout
-- Duplicate username and password confirmation checks
-- Book appointments by selecting a service, date and time
-- View personal appointment history
-- Cancel appointments
-- Track pending, confirmed and cancelled appointments
+- User registration with server-side validation
+- Secure login and logout
+- Password strength enforcement during registration
+- Appointment booking by service, date and time
+- Personal appointment dashboard
+- Appointment cancellation
+- Pending, confirmed and cancelled status tracking
 
-### Staff Features
+### Administrator Features
 
 - Dedicated staff dashboard
-- View all customer appointments
+- View and manage customer appointments
 - Confirm pending appointments
-- Cancel pending appointments
-- Manage services through the Django admin panel
+- Cancel pending or confirmed appointments
+- Manage services through Django admin
+- Search and filter appointment records
+- Read-only appointment records in Django admin
 
-### Technical Features
+### Security and Data Integrity
 
-- Django's built-in authentication system
-- Authentication-protected customer views
-- Staff-based access control
-- Relational database models using Django ORM
-- Reusable Django HTML templates
-- Bootstrap-based user interface
+- Django's built-in authentication and password hashing
+- Staff-based authorization using a reusable decorator
+- HTTP 403 responses for unauthorized authenticated users
+- Appointment ownership verification
+- CSRF protection
+- POST-only state-changing operations
+- Safe post-login redirect validation
+- Environment-based secret key configuration
+- Server-side appointment validation
+- Prevention of bookings in the past
+- Database-level duplicate active slot protection
+- Atomic booking transactions
+- Controlled appointment status transitions
+- Rebooking of cancelled appointment slots
 
-## Tech Stack
+## Technology Stack
 
 | Technology | Purpose |
 |------------|---------|
-| Python | Programming language |
-| Django 6.0.7 | Backend framework |
-| SQLite | Database |
+| Python 3.12 | Backend programming |
+| Django 6.0.7 | Web framework |
+| SQLite | Relational database |
 | Django ORM | Database operations |
-| HTML | Web page structure |
-| Bootstrap 5.3 | User interface styling |
-| PyCharm | Development environment |
+| HTML | Page structure |
+| Bootstrap 5.3 | Responsive interface |
+| Django TestCase | Automated testing |
+| Git and GitHub | Version control |
 
-## Database Models
+## Application Architecture
+
+The application follows Django's Model-View-Template
+(MVT) architecture.
+
+- Models: Database structure and integrity constraints
+- Views: Application logic and HTTP request handling
+- Templates: User interface and presentation
+- Forms: Server-side input validation
+- Decorators: Reusable access control
+- Tests: Automated functionality and security verification
+
+## Database Design
 
 The application uses three primary models:
 
-- User: Stores user account information using
-  Django's built-in User model.
-- Service: Stores service names, descriptions
-  and durations.
-- Appointment: Stores appointment dates, times,
-  statuses and relationships with users and services.
+| Model | Responsibility |
+|-------|----------------|
+| User | Account information and authentication |
+| Service | Service name, description and duration |
+| Appointment | Customer, service, date, time and status |
 
-Both User and Service have a one-to-many
-relationship with Appointment.
+Relationships:
 
+- One User can have many Appointments.
+- One Service can have many Appointments.
+- Each Appointment belongs to one User and one Service.
+
+A conditional database uniqueness constraint prevents
+multiple active appointments for the same service,
+date and start time.
+
+Cancelled appointments do not block future bookings
+for the same slot.
+
+## Appointment Lifecycle
+
+```mermaid
+stateDiagram-v2
+    [*] --> Pending
+    Pending --> Confirmed
+    Pending --> Cancelled
+    Confirmed --> Cancelled
+    Cancelled --> [*]
+```
+
+Cancelled appointments cannot be confirmed again.
+Customers must create a new booking if they wish
+to reuse a cancelled appointment slot.
+
+## Project Structure
+
+```text
+Appointment-booking-system/
+├── PythonProject1/
+│   └── appointment_system/
+│       ├── appointment_system/
+│       │   ├── settings.py
+│       │   ├── urls.py
+│       │   ├── asgi.py
+│       │   └── wsgi.py
+│       ├── bookings/
+│       │   ├── migrations/
+│       │   ├── templates/bookings/
+│       │   ├── admin.py
+│       │   ├── decorators.py
+│       │   ├── forms.py
+│       │   ├── models.py
+│       │   ├── tests.py
+│       │   ├── urls.py
+│       │   └── views.py
+│       └── manage.py
+├── .gitignore
+├── requirements.txt
+└── README.md
+```
 
 ## Installation and Setup
 
@@ -87,9 +164,18 @@ cd Appointment-booking-system
 
 ### 2. Create a virtual environment
 
+Linux/macOS:
+
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
+```
+
+Windows PowerShell:
+
+```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1
 ```
 
 ### 3. Install dependencies
@@ -98,14 +184,22 @@ source .venv/bin/activate
 python -m pip install -r requirements.txt
 ```
 
-### 4. Configure the Django secret key
+### 4. Configure the secret key
+
+Linux/macOS:
 
 ```bash
-export DJANGO_SECRET_KEY="$(python3 -c 'import secrets; print(secrets.token_urlsafe(64))')"
+export DJANGO_SECRET_KEY="$(python -c 'import secrets; print(secrets.token_urlsafe(64))')"
 ```
 
-The secret key is stored in an environment variable
-for the current terminal session.
+Windows PowerShell:
+
+```powershell
+$env:DJANGO_SECRET_KEY = python -c "import secrets; print(secrets.token_urlsafe(64))"
+```
+
+The secret key is configured for the current terminal
+session and must not be committed to version control.
 
 ### 5. Navigate to the Django project
 
@@ -131,48 +225,117 @@ python manage.py createsuperuser
 python manage.py runserver
 ```
 
-Application: http://127.0.0.1:8000/
+| Page | URL |
+|------|-----|
+| Homepage | http://127.0.0.1:8000/ |
+| Registration | http://127.0.0.1:8000/register |
+| Login | http://127.0.0.1:8000/login |
+| Book Appointment | http://127.0.0.1:8000/book |
+| My Appointments | http://127.0.0.1:8000/my-appointments |
+| Staff Dashboard | http://127.0.0.1:8000/admin-dashboard |
+| Django Admin | http://127.0.0.1:8000/admin/ |
 
-Admin panel: http://127.0.0.1:8000/admin/
+### 9. Create sample services
 
-### 9. Add services
+Log in to Django admin using the administrator account.
 
-Log in to the Django admin panel and create services
-before booking appointments.
+Create sample services such as:
 
+- General Consultation
+- Dental Checkup
+
+Register a separate customer account to test the
+appointment booking workflow.
+
+## Automated Testing
+
+The project contains 100 automated tests covering
+functionality, validation, authorization and security.
+
+| Test Category | Tests |
+|---------------|------:|
+| Appointment models | 3 |
+| Appointment form validation | 7 |
+| Database integrity constraints | 5 |
+| Authentication | 23 |
+| Appointment booking | 7 |
+| Customer permissions | 7 |
+| Administrator permissions | 18 |
+| CSRF protection | 6 |
+| Appointment status transitions | 8 |
+| Django admin integration | 8 |
+| Dashboard action visibility | 8 |
+| Total | 100 |
+
+Run the complete test suite from the directory
+containing manage.py:
+
+```bash
+python manage.py test bookings --verbosity=2
+```
+
+Latest verified result:
+
+```text
+Ran 100 tests in 57.095s
+
+OK
+```
+
+All 100 tests passed on December 12, 2026.
+
+Additional verification:
+
+- Django system checks passed.
+- No missing database migrations.
+- Manual customer and administrator workflows verified.
 
 ## Learning Outcomes
 
+This project provided practical experience with:
+
 - Django Model-View-Template architecture
-- Django models and foreign key relationships
-- User authentication and authorization
-- Database queries using Django ORM
-- HTTP requests and form handling
-- URL routing and template rendering
-- Appointment status management
+- Relational database design
+- Django ORM and foreign key relationships
+- Authentication and authorization
+- Custom Python decorators
+- Server-side form validation
+- Database transactions and integrity constraints
+- HTTP methods and response status codes
+- Automated testing and regression testing
+- Git version control and repository management
 
 ## Current Limitations
 
-This is a local development and learning project.
-It is not intended for production use.
+- The application is designed for local development
+  and is not currently deployed publicly.
+- Duplicate booking protection applies to identical
+  service, date and start-time combinations.
+- Duration-based overlapping appointment detection
+  is not implemented.
+- Simultaneous booking requests have not been
+  comprehensively load-tested.
+- Email notifications and REST APIs are not implemented.
+- Production security configuration and authentication
+  rate limiting require further work before public deployment.
 
-Appointment conflict detection, comprehensive
-server-side validation and automated tests
-are not yet implemented.
+Existing databases containing duplicate active slots
+must resolve those conflicts before applying migration 0004.
+Fresh installations do not require this additional step.
 
 ## Future Improvements
 
-- Prevent overlapping appointments
-- Improve form validation
-- Improve security configuration
-- Add automated tests
-- Add email notifications
-- Develop REST APIs
-- Deploy the application online
+- Django REST Framework API
+- PostgreSQL database integration
+- Duration-based appointment scheduling
+- Email notifications and reminders
+- Production deployment
+- Continuous integration
 
 ## Author
 
-Priyank Gautam
+**Priyank Gautam**
+
+Python Backend Development | Django | BCA Student
 
 GitHub: https://github.com/Priyank1805
-
