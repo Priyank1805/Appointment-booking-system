@@ -3,6 +3,8 @@ from django.utils.http import url_has_allowed_host_and_scheme
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.models import User
 from django.views.decorators.http import require_POST
+from .forms import AppointmentForm
+from django.db import IntegrityError, transaction
 
 def home(request):
     return render(request, 'bookings/home.html')
@@ -67,26 +69,41 @@ from django.contrib.auth.decorators import login_required
 from .models import Service, Appointment
 @login_required
 def book_appointment(request):
-    services = Service.objects.all()
-
     if request.method == 'POST':
-        service_id = request.POST['service']
-        date = request.POST['date']
-        time = request.POST['time']
-        service = Service.objects.get(id=service_id)
-        Appointment.objects.create(
-            user=request.user,
-            service=service,
-            date=date,
-            time=time,
-            status='pending'
-        )
-        return render(request, 'bookings/book_appointment.html', {
-            'services': services,
-            'success': 'Appointment booked successfully! ✅'
-        })
+        form = AppointmentForm(request.POST)
+
+        if form.is_valid():
+            appointment = form.save(commit=False)
+            appointment.user = request.user
+            appointment.status = 'pending'
+
+            try:
+                with transaction.atomic():
+                    appointment.save()
+
+            except IntegrityError:
+                if Appointment.objects.filter(
+                    service=appointment.service,
+                    date=appointment.date,
+                    time=appointment.time,
+                    status__in=['pending', 'confirmed']
+                ).exists():
+                    form.add_error(
+                        None,
+                        "This appointment slot is already booked. "
+                        "Please select another date or time."
+                    )
+                else:
+                    raise
+
+            else:
+                return redirect('my_appointments')
+
+    else:
+        form = AppointmentForm()
+
     return render(request, 'bookings/book_appointment.html', {
-        'services': services
+        'form': form
     })
 @login_required
 def my_appointments(request):
