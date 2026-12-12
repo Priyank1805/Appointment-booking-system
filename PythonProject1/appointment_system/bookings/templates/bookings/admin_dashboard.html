@@ -37,22 +37,26 @@
                 <td>
                     {% if appointment.status == 'pending' %}
                         <form method="POST"
-      action="/confirm/{{ appointment.id }}"
-      class="d-inline">
-    {% csrf_token %}
-    <button type="submit" class="btn btn-sm btn-success me-1">
-        Confirm
-    </button>
-</form>
+                              action="{% url 'confirm_appointment' appointment.id %}"
+                              class="d-inline">
+                            {% csrf_token %}
+                            <button type="submit"
+                                    class="btn btn-sm btn-success me-1">
+                                Confirm
+                            </button>
+                        </form>
+                    {% endif %}
 
-<form method="POST"
-      action="/admin-cancel/{{ appointment.id }}"
-      class="d-inline">
-    {% csrf_token %}
-    <button type="submit" class="btn btn-sm btn-danger">
-        Cancel
-    </button>
-</form>
+                    {% if appointment.status == 'pending' or appointment.status == 'confirmed' %}
+                        <form method="POST"
+                              action="{% url 'admin_cancel_appointment' appointment.id %}"
+                              class="d-inline">
+                            {% csrf_token %}
+                            <button type="submit"
+                                    class="btn btn-sm btn-danger">
+                                Cancel
+                            </button>
+                        </form>
                     {% else %}
                         <span class="text-muted">-</span>
                     {% endif %}

@@ -1,46 +1,56 @@
+from django.contrib.auth import login, logout
+from django.contrib.auth.decorators import login_required
+from django.contrib.auth.models import User
+from django.db import IntegrityError, transaction
 from django.shortcuts import render, redirect, get_object_or_404
 from django.utils.http import url_has_allowed_host_and_scheme
-from django.contrib.auth import authenticate, login, logout
-from django.contrib.auth.models import User
 from django.views.decorators.http import require_POST
-from .forms import AppointmentForm
-from django.db import IntegrityError, transaction
+
+from .decorators import admin_required
+from .forms import AppointmentForm, LoginForm, RegistrationForm
+from .models import Appointment
 
 def home(request):
     return render(request, 'bookings/home.html')
 
 def register_view(request):
     if request.method == 'POST':
-        username = request.POST['username']
-        email = request.POST['email']
-        password1 = request.POST['password1']
-        password2 = request.POST['password2']
+        form = RegistrationForm(request.POST)
 
-        if password1 != password2:
-            return render(request, 'bookings/register.html', {'error':'Passwords do not match!'})
-        if User.objects.filter(username=username).exists():
-            return render(request, 'bookings/register.html', {'error': 'Username already taken!'})
-        user = User.objects.create_user(username=username, email=email, password=password1)
+        if form.is_valid():
+            try:
+                with transaction.atomic():
+                    user = form.save()
 
-        login(request, user)
+            except IntegrityError:
+                if User.objects.filter(
+                    username=form.cleaned_data['username']
+                ).exists():
+                    form.add_error(
+                        'username',
+                        'A user with that username already exists.'
+                    )
+                else:
+                    raise
 
-        return redirect('home')
-    return render(request, 'bookings/register.html')
+            else:
+                login(request, user)
+                return redirect('home')
+
+    else:
+        form = RegistrationForm()
+
+    return render(request, 'bookings/register.html', {
+        'form': form
+    })
 
 
 def login_view(request):
     if request.method == 'POST':
-        username = request.POST['username']
-        password = request.POST['password']
+        form = LoginForm(request=request, data=request.POST)
 
-        user = authenticate(
-            request,
-            username=username,
-            password=password
-        )
-
-        if user is not None:
-            login(request, user)
+        if form.is_valid():
+            login(request, form.get_user())
 
             next_url = request.GET.get('next')
 
@@ -53,20 +63,19 @@ def login_view(request):
 
             return redirect('home')
 
-        else:
-            return render(request, 'bookings/login.html', {
-                'error': 'Wrong username or password!'
-            })
+    else:
+        form = LoginForm(request=request)
 
-    return render(request, 'bookings/login.html')
+    return render(request, 'bookings/login.html', {
+        'form': form
+    })
+
 
 @require_POST
 def logout_view(request):
     logout(request)
     return redirect('home')
 
-from django.contrib.auth.decorators import login_required
-from .models import Service, Appointment
 @login_required
 def book_appointment(request):
     if request.method == 'POST':
@@ -118,18 +127,20 @@ def my_appointments(request):
 @require_POST
 def cancel_appointment(request, appointment_id):
     appointment = get_object_or_404(
-    Appointment,
-    id=appointment_id,
-    user=request.user
-)
-    appointment.status = 'cancelled'
-    appointment.save()
+        Appointment,
+        id=appointment_id,
+        user=request.user
+    )
+
+    Appointment.objects.filter(
+        pk=appointment.pk,
+        user=request.user,
+        status__in=['pending', 'confirmed']
+    ).update(status='cancelled')
 
     return redirect('my_appointments')
-from django.contrib.auth.decorators import user_passes_test
-def is_admin(user):
-    return user.is_staff
-@user_passes_test(is_admin)
+
+@admin_required
 def admin_dashboard(request):
     appointments = Appointment.objects.all().order_by('-date')
 
@@ -138,21 +149,25 @@ def admin_dashboard(request):
     })
 
 
-@user_passes_test(is_admin)
+@admin_required
 @require_POST
 def confirm_appointment(request, appointment_id):
     appointment = get_object_or_404(Appointment, id=appointment_id)
-    appointment.status = 'confirmed'
-    appointment.save()
+    Appointment.objects.filter(
+        pk=appointment.pk,
+        status='pending'
+    ).update(status='confirmed')
 
     return redirect('admin_dashboard')
 
 
-@user_passes_test(is_admin)
+@admin_required
 @require_POST
 def admin_cancel_appointment(request, appointment_id):
     appointment = get_object_or_404(Appointment, id=appointment_id)
-    appointment.status = 'cancelled'
-    appointment.save()
+    Appointment.objects.filter(
+        pk=appointment.pk,
+        status__in=['pending', 'confirmed']
+    ).update(status='cancelled')
 
     return redirect('admin_dashboard')

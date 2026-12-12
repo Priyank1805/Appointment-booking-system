@@ -1,6 +1,7 @@
+from django.contrib.auth.models import User
 from django.db import models
 
-from django.contrib.auth.models import User
+
 class Service(models.Model):
     name = models.CharField(max_length=200)
     description = models.TextField()
@@ -8,6 +9,7 @@ class Service(models.Model):
 
     def __str__(self):
         return self.name
+
 
 class Appointment(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE)
@@ -19,10 +21,16 @@ class Appointment(models.Model):
         ('pending', 'Pending'),
         ('confirmed', 'Confirmed'),
         ('cancelled', 'Cancelled'),
-        ]
-    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='pending')
+    ]
+
+    status = models.CharField(
+        max_length=20,
+        choices=STATUS_CHOICES,
+        default='pending'
+    )
 
     created_at = models.DateTimeField(auto_now_add=True)
+
     class Meta:
         constraints = [
             models.UniqueConstraint(
@@ -36,4 +44,3 @@ class Appointment(models.Model):
 
     def __str__(self):
         return f"{self.user.username} - {self.service.name}"
-
