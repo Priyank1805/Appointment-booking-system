@@ -57,6 +57,24 @@ authorization, database integrity and automated testing.
 - Controlled appointment status transitions
 - Rebooking of cancelled appointment slots
 
+## Application Screenshots
+
+### Homepage
+
+![Homepage](screenshots/home.png)
+
+### Appointment Booking
+
+![Appointment Booking](screenshots/booking.png)
+
+### Customer Dashboard
+
+![Customer Dashboard](screenshots/my-appointments.png)
+
+### Administrator Dashboard
+
+![Administrator Dashboard](screenshots/admin-dashboard.png)
+
 ## Technology Stack
 
 | Technology | Purpose |
