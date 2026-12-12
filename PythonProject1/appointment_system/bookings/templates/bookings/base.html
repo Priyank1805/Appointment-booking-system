@@ -15,7 +15,12 @@
                 <a href="/admin-dashboard" class="btn btn-light me-2">🛠️ Dashboard</a>
             {% endif %}
             <span class="text-white me-3">👋 Hello, {{ request.user.username }}!</span>
-            <a href="/logout" class="btn btn-warning">Logout</a>
+            <form method="POST" action="{% url 'logout' %}" class="d-inline">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-warning">
+        Logout
+    </button>
+</form>
         {% else %}
             <a href="/login" class="btn btn-light me-2">Login</a>
             <a href="/register" class="btn btn-warning">Register</a>

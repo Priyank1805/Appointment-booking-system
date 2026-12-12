@@ -1,7 +1,8 @@
-from django.shortcuts import render,redirect
+from django.shortcuts import render, redirect, get_object_or_404
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.models import User
+from django.views.decorators.http import require_POST
 
 def home(request):
     return render(request, 'bookings/home.html')
@@ -57,6 +58,7 @@ def login_view(request):
 
     return render(request, 'bookings/login.html')
 
+@require_POST
 def logout_view(request):
     logout(request)
     return redirect('home')
@@ -96,8 +98,13 @@ def my_appointments(request):
         'appointments': appointments
     })
 @login_required
+@require_POST
 def cancel_appointment(request, appointment_id):
-    appointment = Appointment.objects.get(id=appointment_id, user=request.user)
+    appointment = get_object_or_404(
+    Appointment,
+    id=appointment_id,
+    user=request.user
+)
     appointment.status = 'cancelled'
     appointment.save()
 
@@ -115,8 +122,9 @@ def admin_dashboard(request):
 
 
 @user_passes_test(is_admin)
+@require_POST
 def confirm_appointment(request, appointment_id):
-    appointment = Appointment.objects.get(id=appointment_id)
+    appointment = get_object_or_404(Appointment, id=appointment_id)
     appointment.status = 'confirmed'
     appointment.save()
 
@@ -124,8 +132,9 @@ def confirm_appointment(request, appointment_id):
 
 
 @user_passes_test(is_admin)
+@require_POST
 def admin_cancel_appointment(request, appointment_id):
-    appointment = Appointment.objects.get(id=appointment_id)
+    appointment = get_object_or_404(Appointment, id=appointment_id)
     appointment.status = 'cancelled'
     appointment.save()
 

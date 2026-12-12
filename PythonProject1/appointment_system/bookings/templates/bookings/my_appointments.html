@@ -33,10 +33,14 @@
                     </td>
              <td>
                         {% if appointment.status != 'cancelled' %}
-                            <a href="/cancel/{{ appointment.id }}"
-                               class="btn btn-sm btn-danger">
-                                Cancel
-                            </a>
+                            <form method="POST"
+      action="{% url 'cancel_appointment' appointment.id %}"
+      class="d-inline">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-sm btn-danger">
+        Cancel
+    </button>
+</form>
                         {% else %}
                             <span class="text-muted">-</span>
                         {% endif %}
